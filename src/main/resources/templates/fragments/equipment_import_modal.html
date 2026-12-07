@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div id="equipmentImportModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+    <div class="relative bg-white rounded-lg shadow-xl max-w-lg w-full p-6">
+        <div class="flex justify-between items-center pb-3 border-b border-gray-200">
+            <h3 class="text-xl font-bold text-gray-900">Importar Equipamentos via CSV</h3>
+            <button type="button" 
+                    onclick="document.getElementById('equipmentImportModal').remove()" 
+                    class="text-gray-400 hover:text-gray-600 focus:outline-none text-2xl font-bold">&times;</button>
+        </div>
+
+        <form action="/equipment/import" method="post" enctype="multipart/form-data" class="mt-4 space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Selecione o arquivo CSV</label>
+                <input type="file" 
+                       name="file" 
+                       accept=".csv" 
+                       required
+                       class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-gray-300 rounded p-1" />
+                <p class="text-xs text-gray-500 mt-2">
+                    O arquivo deve conter as colunas: <code>name,port,type,brand</code> com codificação UTF-8.
+                </p>
+            </div>
+
+            <div class="flex justify-end space-x-3 pt-4 border-t border-gray-200">
+                <button type="button" 
+                        onclick="document.getElementById('equipmentImportModal').remove()" 
+                        class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-2 px-4 rounded">
+                    Cancelar
+                </button>
+                <button type="submit" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded shadow">
+                    Importar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

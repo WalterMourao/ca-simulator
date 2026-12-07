@@ -1,0 +1,58 @@
+<div th:fragment="list" id="object-list-container">
+    <div th:if="${error != null}" class="bg-red-50 border-l-4 border-red-400 p-4 mb-4 rounded">
+        <p class="text-sm text-red-700" th:text="${error}"></p>
+    </div>
+
+    <div th:if="${error == null}">
+        <div class="px-6 py-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+            <div>
+                <span class="text-sm text-gray-700 font-medium">Objeto: </span>
+                <span class="inline-block px-2.5 py-0.5 rounded text-xs font-semibold bg-indigo-100 text-indigo-800" th:text="${selectedObjectType}"></span>
+                <span class="ml-3 text-xs text-gray-500 font-mono" th:text="${items != null ? items.size() + ' registros encontrados' : '0 registros'}"></span>
+            </div>
+            <button type="button" onclick="openObjectModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-1.5 px-3 rounded shadow inline-flex items-center gap-1">
+                <span>+ Novo Registro</span>
+            </button>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 text-sm">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Conteúdo JSON (content)</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-36">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    <tr th:if="${items == null or items.isEmpty()}">
+                        <td colspan="3" class="px-6 py-8 text-center text-gray-500 italic">
+                            Nenhum registro cadastrado para este objeto neste equipamento.
+                        </td>
+                    </tr>
+                    <tr th:each="item : ${items}" class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-3 whitespace-nowrap font-mono font-medium text-gray-900" th:text="${item.resolveObjectId()}"></td>
+                        <td class="px-6 py-3">
+                            <pre class="bg-slate-50 p-2 rounded border border-gray-200 text-xs font-mono text-slate-800 overflow-x-auto max-h-32 whitespace-pre-wrap break-all" th:text="${item.content}"></pre>
+                        </td>
+                        <td class="px-6 py-3 whitespace-nowrap text-right text-xs font-medium space-x-2">
+                            <button type="button" 
+                                    th:data-id="${item.resolveObjectId()}"
+                                    th:data-content="${item.content}"
+                                    onclick="editObjectFromData(this)"
+                                    class="text-blue-600 hover:text-blue-900 font-semibold">
+                                Editar
+                            </button>
+                            <button type="button"
+                                    th:data-id="${item.resolveObjectId()}"
+                                    onclick="deleteObjectItem(this.getAttribute('data-id'))"
+                                    class="text-red-600 hover:text-red-900 font-semibold">
+                                Excluir
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

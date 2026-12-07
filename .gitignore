@@ -1,0 +1,15 @@
+target/
+*.class
+*.jar
+.gradle/
+build/
+node_modules/
+dist/
+*.log
+.env*
+.idea/
+.vscode/
+/config/
+/logs/
+/db/
+tailwindcss

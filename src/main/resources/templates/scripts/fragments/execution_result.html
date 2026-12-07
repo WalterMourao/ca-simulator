@@ -1,0 +1,50 @@
+<div id="modal-container" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full p-6 relative">
+        <button onclick="document.getElementById('modal-container').remove()" 
+                class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl font-bold">
+            &times;
+        </button>
+
+        <div class="flex items-center gap-3 mb-4">
+            <span th:if="${result.status == 'SUCCESS'}" 
+                  class="px-3 py-1 bg-green-100 text-green-800 rounded-full font-semibold text-sm">
+                Sucesso
+            </span>
+            <span th:if="${result.status == 'FAILURE'}" 
+                  class="px-3 py-1 bg-red-100 text-red-800 rounded-full font-semibold text-sm">
+                Falha
+            </span>
+            <h3 class="text-xl font-bold text-gray-800" th:text="${result.scriptName}">Resultado da Execução</h3>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 text-sm mb-4 text-gray-600 bg-gray-50 p-3 rounded border">
+            <div>
+                <span class="font-semibold text-gray-700">Duração:</span>
+                <span th:text="${result.durationMs != null ? result.durationMs + ' ms' : '-'}"></span>
+            </div>
+            <div>
+                <span class="font-semibold text-gray-700">Data/Hora:</span>
+                <span th:text="${result.executionTime != null ? #temporals.format(result.executionTime, 'dd/MM/yyyy HH:mm:ss') : '-'}"></span>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="block font-semibold text-gray-700 text-sm mb-1">Saída (Console / Retorno):</label>
+            <pre class="bg-gray-900 text-green-400 p-4 rounded text-xs font-mono overflow-x-auto max-h-64 whitespace-pre-wrap"
+                 th:text="${result.output != null && !result.output.isEmpty() ? result.output : '(Sem saída no console)'}"></pre>
+        </div>
+
+        <div th:if="${result.errorMessage != null}" class="mb-4">
+            <label class="block font-semibold text-red-700 text-sm mb-1">Erro Detectado:</label>
+            <div class="p-3 bg-red-50 text-red-800 border border-red-200 rounded text-xs font-mono"
+                 th:text="${result.errorMessage}"></div>
+        </div>
+
+        <div class="flex justify-end mt-4">
+            <button onclick="document.getElementById('modal-container').remove()" 
+                    class="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 text-sm font-medium">
+                Fechar
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head>
+    <title>Cadastro de Equipamento - Simulator CA</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold" th:text="${equipment.id == null ? 'Novo Equipamento' : 'Editar Equipamento'}">Equipamento</h1>
+            <a href="/equipment" class="text-blue-600 hover:underline text-sm">&larr; Voltar para listagem</a>
+        </div>
+        
+        <div class="bg-white shadow rounded-lg p-6 max-w-2xl">
+            <div th:if="${errorMessage}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
+                <span th:text="${errorMessage}"></span>
+            </div>
+            
+            <form th:action="@{/equipment}" th:object="${equipment}" method="post">
+                <input type="hidden" th:field="*{id}" />
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="name">Nome do Equipamento</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="name" type="text" th:field="*{name}" placeholder="Ex: Catraca Principal">
+                    <p class="text-red-500 text-xs italic mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="port">Porta de Simulação</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="port" type="number" th:field="*{port}" placeholder="Ex: 8081">
+                    <p class="text-red-500 text-xs italic mt-1" th:if="${#fields.hasErrors('port')}" th:errors="*{port}"></p>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="type">Tipo</label>
+                    <select class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="type" th:field="*{type}">
+                        <option value="">Selecione...</option>
+                        <option th:each="t : ${types}" th:value="${t}" th:text="${t.description}"></option>
+                    </select>
+                    <p class="text-red-500 text-xs italic mt-1" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></p>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="brand">Marca</label>
+                    <select class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="brand" th:field="*{brand}">
+                        <option value="">Selecione...</option>
+                        <option th:each="b : ${brands}" th:value="${b}" th:text="${b.description}"></option>
+                    </select>
+                    <p class="text-red-500 text-xs italic mt-1" th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}"></p>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="login">Login de Acesso</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="login" type="text" th:field="*{login}" placeholder="Ex: admin">
+                    <p class="text-red-500 text-xs italic mt-1" th:if="${#fields.hasErrors('login')}" th:errors="*{login}"></p>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="password">Senha de Acesso</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="password" type="text" th:field="*{password}" placeholder="Ex: admin">
+                    <p class="text-red-500 text-xs italic mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+                </div>
+                
+                <div class="flex items-center justify-end">
+                    <button th:if="${equipment.id != null}"
+                            type="button"
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline mr-3"
+                            th:attr="hx-get='/equipment/' + ${equipment.id} + '/state'"
+                            hx-target="#stateModalContainer"
+                            hx-swap="innerHTML">
+                        Estados Operacionais
+                    </button>
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="submit">
+                        Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Container para o modal de estados via HTMX -->
+        <div id="stateModalContainer"></div>
+    </div>
+</body>
+</html>

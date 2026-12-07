@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <div th:fragment="list">
+        <!-- Alerta de Erro -->
+        <div th:if="${error != null}" class="bg-red-50 border-l-4 border-red-400 p-4 mb-4 rounded">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-red-700" th:text="${error}"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Ações da Tabela -->
+        <div class="flex justify-between items-center mb-4">
+            <div>
+                <span class="text-xs uppercase tracking-wider font-semibold text-gray-500">
+                    Total de registros: <span class="font-bold text-gray-900" th:text="${items != null ? items.size() : 0}">0</span>
+                </span>
+            </div>
+            <div>
+                <button type="button" 
+                        onclick="openCreateModal()"
+                        class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md shadow-sm text-white bg-amber-600 hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500">
+                    <svg class="-ml-0.5 mr-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Novo Objeto
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabela de Itens -->
+        <div class="overflow-x-auto border border-gray-200 rounded-lg shadow-sm">
+            <table class="min-w-full divide-y divide-gray-200 text-sm">
+                <thead class="bg-gray-50 text-gray-700">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 text-left font-semibold w-20">ID</th>
+                        <th scope="col" class="px-4 py-3 text-left font-semibold w-36">Tipo (Objeto)</th>
+                        <th scope="col" class="px-4 py-3 text-left font-semibold">Conteúdo JSON</th>
+                        <th scope="col" class="px-4 py-3 text-right font-semibold w-28">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 bg-white">
+                    <tr th:if="${items == null or items.isEmpty()}">
+                        <td colspan="4" class="px-4 py-8 text-center text-gray-500 italic">
+                            Nenhum registro encontrado na memória do equipamento para o filtro selecionado.
+                        </td>
+                    </tr>
+                    <tr th:each="item : ${items}" class="hover:bg-amber-50 transition-colors">
+                        <td class="px-4 py-3 font-mono font-medium text-gray-900" th:text="${item.id}">1</td>
+                        <td class="px-4 py-3 font-semibold text-amber-700">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800" th:text="${item.object}">door</span>
+                        </td>
+                        <td class="px-4 py-3 text-gray-600 font-mono text-xs max-w-xl truncate" th:text="${item.content}">
+                            {"doorId": 1, "status": 1}
+                        </td>
+                        <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                            <button type="button" 
+                                    th:data-id="${item.id}"
+                                    th:data-object="${item.object}"
+                                    th:data-content="${item.content}"
+                                    onclick="openEditModal(this.getAttribute('data-id'), this.getAttribute('data-object'), this.getAttribute('data-content'))"
+                                    class="text-indigo-600 hover:text-indigo-900 font-medium text-xs">
+                                Editar
+                            </button>
+                            <button type="button" 
+                                    th:data-id="${item.id}"
+                                    th:data-object="${item.object}"
+                                    onclick="deleteItem(this.getAttribute('data-id'), this.getAttribute('data-object'))"
+                                    class="text-red-600 hover:text-red-900 font-medium text-xs">
+                                Excluir
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

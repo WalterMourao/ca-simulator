@@ -1,0 +1,62 @@
+<div id="modal-container" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full p-6 relative">
+        <button onclick="document.getElementById('modal-container').remove()" 
+                class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl font-bold">
+            &times;
+        </button>
+
+        <h3 class="text-xl font-bold text-gray-800 mb-2">
+            Histórico de Execuções: <span th:text="${script != null ? script.name : ''}"></span>
+        </h3>
+        <p class="text-xs text-gray-500 mb-4">Exibindo os últimos 20 registros de execução deste script.</p>
+
+        <div class="overflow-x-auto max-h-96">
+            <table class="min-w-full divide-y divide-gray-200 text-xs">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-3 py-2 text-left font-medium text-gray-500 uppercase">Data/Hora</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-500 uppercase">Tipo</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-500 uppercase">Status</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-500 uppercase">Duração</th>
+                        <th class="px-3 py-2 text-left font-medium text-gray-500 uppercase">Saída / Erro</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    <tr th:each="l : ${logs}" class="hover:bg-gray-50">
+                        <td class="px-3 py-2 whitespace-nowrap text-gray-600"
+                            th:text="${#temporals.format(l.executionTime, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                        <td class="px-3 py-2 whitespace-nowrap">
+                            <span th:classappend="${l.executionType == 'IMMEDIATE' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}"
+                                  class="px-2 py-0.5 rounded text-xs font-semibold"
+                                  th:text="${l.executionType}"></span>
+                        </td>
+                        <td class="px-3 py-2 whitespace-nowrap">
+                            <span th:classappend="${l.status == 'SUCCESS' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}"
+                                  class="px-2 py-0.5 rounded text-xs font-semibold"
+                                  th:text="${l.status}"></span>
+                        </td>
+                        <td class="px-3 py-2 whitespace-nowrap text-gray-600" th:text="${l.durationMs + ' ms'}"></td>
+                        <td class="px-3 py-2 text-gray-800">
+                            <div th:if="${l.outputMessage != null && !l.outputMessage.isEmpty()}" 
+                                 class="font-mono text-gray-700 truncate max-w-xs" 
+                                 th:text="${l.outputMessage}"></div>
+                            <div th:if="${l.errorMessage != null}" 
+                                 class="font-mono text-red-600 truncate max-w-xs" 
+                                 th:text="${l.errorMessage}"></div>
+                        </td>
+                    </tr>
+                    <tr th:if="${logs == null || logs.isEmpty()}">
+                        <td colspan="5" class="px-3 py-4 text-center text-gray-400">Nenhum histórico de execução registrado.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="flex justify-end mt-4">
+            <button onclick="document.getElementById('modal-container').remove()" 
+                    class="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 text-sm font-medium">
+                Fechar
+            </button>
+        </div>
+    </div>
+</div>

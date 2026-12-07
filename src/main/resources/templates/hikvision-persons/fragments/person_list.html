@@ -1,0 +1,128 @@
+<div th:fragment="list">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+        <div>
+            <h3 class="text-base font-semibold text-gray-800">Pessoas Cadastradas</h3>
+            <p class="text-xs text-gray-500">Total: <span th:text="${#lists.size(persons)}">0</span> registro(s)</p>
+        </div>
+        <button type="button" 
+                onclick="openPersonModal()"
+                class="inline-flex items-center px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-md shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500">
+            <svg class="h-4 w-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Nova Pessoa
+        </button>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Matrícula</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Nome</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Tipo</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Portas</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Cartões</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Face</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Digitais</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Período Válido</th>
+                    <th scope="col" class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Ações</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                <tr th:if="${#lists.isEmpty(persons)}">
+                    <td colspan="9" class="px-6 py-8 text-center text-sm text-gray-500">
+                        Nenhuma pessoa cadastrada para este equipamento.
+                    </td>
+                </tr>
+                <tr th:each="person : ${persons}" class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${person.employeeNo}"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-800" th:text="${person.name}"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span th:class="${person.userType == 'blackList' ? 'bg-red-100 text-red-800 px-2 py-0.5 rounded-full text-xs font-medium' : (person.userType == 'visitor' ? 'bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-xs font-medium' : 'bg-green-100 text-green-800 px-2 py-0.5 rounded-full text-xs font-medium')}"
+                              th:text="${person.userType}">
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600" th:text="${person.doorRight != null ? person.doorRight : '1'}"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-600">
+                        <span th:if="${person.cards != null and !person.cards.isEmpty()}" 
+                              class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800">
+                            <span th:text="${#lists.size(person.cards)}"></span>&nbsp;cartão(ões)
+                        </span>
+                        <span th:if="${person.cards == null or person.cards.isEmpty()}" class="text-gray-400 italic">
+                            Nenhum
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-600">
+                        <span th:if="${person.faces != null and !person.faces.isEmpty()}" 
+                              class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">
+                            Cadastrada
+                        </span>
+                        <span th:if="${person.faces == null or person.faces.isEmpty()}" class="text-gray-400 italic">
+                            Sem face
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-600">
+                        <span th:if="${person.fingerprints != null and !person.fingerprints.isEmpty()}" 
+                              class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
+                            <span th:text="${#lists.size(person.fingerprints)}"></span>&nbsp;digital(is)
+                        </span>
+                        <span th:if="${person.fingerprints == null or person.fingerprints.isEmpty()}" class="text-gray-400 italic">
+                            Nenhuma
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-500">
+                        <span th:text="${person.validBeginTime != null ? person.validBeginTime : 'Sempre'}"></span>
+                        <span th:if="${person.validEndTime != null}"> até <span th:text="${person.validEndTime}"></span></span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                        <button type="button" 
+                                th:data-id="${person.id}"
+                                th:data-employeeno="${person.employeeNo}"
+                                th:data-name="${person.name}"
+                                onclick="openPersonCardsModal(this.getAttribute('data-id'), this.getAttribute('data-employeeno'), this.getAttribute('data-name'))"
+                                class="text-amber-600 hover:text-amber-900 text-xs font-semibold px-2 py-1 rounded hover:bg-amber-50 transition-colors">
+                            Cartões
+                        </button>
+                        <button type="button" 
+                                th:data-id="${person.id}"
+                                th:data-employeeno="${person.employeeNo}"
+                                th:data-name="${person.name}"
+                                onclick="openPersonFaceModal(this.getAttribute('data-id'), this.getAttribute('data-employeeno'), this.getAttribute('data-name'))"
+                                class="text-emerald-600 hover:text-emerald-900 text-xs font-semibold px-2 py-1 rounded hover:bg-emerald-50 transition-colors">
+                            Face
+                        </button>
+                        <button type="button" 
+                                th:data-id="${person.id}"
+                                th:data-employeeno="${person.employeeNo}"
+                                th:data-name="${person.name}"
+                                onclick="openPersonFingerprintModal(this.getAttribute('data-id'), this.getAttribute('data-employeeno'), this.getAttribute('data-name'))"
+                                class="text-purple-600 hover:text-purple-900 text-xs font-semibold px-2 py-1 rounded hover:bg-purple-50 transition-colors">
+                            Digitais
+                        </button>
+                        <button type="button" 
+                                th:data-id="${person.id}"
+                                th:data-employeeno="${person.employeeNo}"
+                                th:data-name="${person.name}"
+                                th:data-usertype="${person.userType}"
+                                th:data-doorright="${person.doorRight}"
+                                th:data-password="${person.password}"
+                                th:data-gender="${person.gender}"
+                                th:data-validbegin="${person.validBeginTime}"
+                                th:data-validend="${person.validEndTime}"
+                                onclick="editPersonFromButton(this)"
+                                class="text-indigo-600 hover:text-indigo-900 text-xs font-semibold px-2 py-1 rounded hover:bg-indigo-50 transition-colors">
+                            Editar
+                        </button>
+                        <button type="button" 
+                                th:data-id="${person.id}"
+                                onclick="deletePersonItem(this.getAttribute('data-id'))"
+                                class="text-red-600 hover:text-red-900 text-xs font-semibold px-2 py-1 rounded hover:bg-red-50 transition-colors">
+                            Excluir
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

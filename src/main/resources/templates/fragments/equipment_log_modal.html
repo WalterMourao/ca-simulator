@@ -1,0 +1,73 @@
+<div th:fragment="logModal" id="equipmentLogModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center z-50">
+    <div class="relative bg-white rounded-lg shadow-xl w-11/12 max-w-4xl p-6 border border-gray-200">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center pb-4 border-b border-gray-200 mb-4">
+            <div>
+                <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <span>Logs do Equipamento:</span>
+                    <span class="text-indigo-600" th:text="${logView.equipmentName}">Nome do Equipamento</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 uppercase" th:text="${logView.brand}">Brand</span>
+                </h3>
+                <p class="text-xs text-gray-500 mt-1" th:if="${logView.logFileName != null}">
+                    Arquivo ativo: <span class="font-mono" th:text="${logView.logFileName}">arquivo.log</span>
+                </p>
+            </div>
+
+            <!-- Auto-refresh Switch and Close Button -->
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-medium text-gray-700">Auto-atualizar (5s):</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="autoRefreshToggle" checked class="sr-only peer"
+                               onchange="toggleAutoRefresh(this, [[${logView.equipmentId}]])">
+                        <div class="w-9 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                    </label>
+                </div>
+                <button type="button" onclick="document.getElementById('equipmentLogModal').remove()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+        </div>
+
+        <!-- Log Content Container with HTMX Polling -->
+        <div id="equipmentLogContentWrapper"
+             th:attr="hx-get='/dashboard/equipment/' + ${logView.equipmentId} + '/logs/content?autoRefresh=true'"
+             hx-trigger="every 5s"
+             hx-target="#equipmentLogContent"
+             hx-swap="outerHTML">
+            <div th:replace="~{fragments/equipment_log_modal :: logContent}"></div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="mt-4 pt-3 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500">
+            <span>Mostrando as últimas 1000 linhas (da mais recente para a mais antiga).</span>
+            <button type="button" onclick="document.getElementById('equipmentLogModal').remove()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 font-medium">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Switch Script to toggle HTMX polling dynamically -->
+    <script>
+        function toggleAutoRefresh(checkbox, equipmentId) {
+            const wrapper = document.getElementById('equipmentLogContentWrapper');
+            if (!wrapper) return;
+            if (checkbox.checked) {
+                wrapper.setAttribute('hx-trigger', 'every 5s');
+                wrapper.setAttribute('hx-get', '/dashboard/equipment/' + equipmentId + '/logs/content?autoRefresh=true');
+                htmx.process(wrapper);
+            } else {
+                wrapper.removeAttribute('hx-trigger');
+                wrapper.setAttribute('hx-get', '/dashboard/equipment/' + equipmentId + '/logs/content?autoRefresh=false');
+                htmx.process(wrapper);
+            }
+        }
+    </script>
+</div>
+
+<!-- Fragment containing just the log lines for fast polling -->
+<div th:fragment="logContent" id="equipmentLogContent" class="font-mono text-xs bg-gray-900 text-green-400 p-4 rounded h-96 overflow-y-auto whitespace-pre-wrap flex flex-col gap-1 border border-gray-800 shadow-inner">
+    <div th:if="${#lists.isEmpty(logView.logLines)}" class="text-gray-400 italic text-center my-auto">
+        Nenhum registro de log encontrado para este equipamento no momento.
+    </div>
+    <div th:each="line : ${logView.logLines}"
+         th:classappend="${#strings.contains(line, '[ERROR]') ? 'text-red-400 font-semibold' : (#strings.contains(line, '[WARN]') ? 'text-yellow-400' : 'text-green-400')}"
+         th:text="${line}">
+    </div>
+</div>

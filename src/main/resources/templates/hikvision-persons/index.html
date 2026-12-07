@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/base}">
+<head>
+    <title>Pessoas Hikvision - Simulator CA</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Gestão de Pessoas (Hikvision)</h1>
+                <p class="text-sm text-gray-600 mt-1">
+                    Visualização e cadastro de pessoas da marca Hikvision sincronizados com a API ISAPI / Gateway (Section 4.3.2).
+                </p>
+            </div>
+        </div>
+
+        <!-- Seletor de Equipamento Hikvision -->
+        <div class="bg-white shadow rounded-lg p-5 mb-6 border border-gray-200">
+            <div class="max-w-md">
+                <label for="equipment-select" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
+                    Equipamento Hikvision:
+                </label>
+                <select id="equipment-select" name="equipmentId" 
+                        class="block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500 sm:text-sm"
+                        onchange="onEquipmentChange()">
+                    <option value="">Selecione um equipamento Hikvision...</option>
+                    <option th:each="eqItem : ${equipments}" 
+                            th:value="${eqItem.id}" 
+                            th:text="${eqItem.name + ' (Porta ' + eqItem.port + ')'}" 
+                            th:selected="${selectedEquipmentId != null and selectedEquipmentId == eqItem.id}">
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Placeholder quando equipamento não selecionado -->
+        <div id="selection-placeholder" th:if="${selectedEquipmentId == null}" class="bg-amber-50 border-l-4 border-amber-400 p-4 mb-6 rounded">
+            <p class="text-sm text-amber-700">
+                Selecione um <strong>Equipamento Hikvision</strong> acima para listar e gerenciar as pessoas cadastradas.
+            </p>
+        </div>
+
+        <!-- Container dinâmico HTMX para a lista de pessoas -->
+        <div id="persons-container" class="bg-white shadow rounded-lg overflow-hidden border border-gray-200">
+            <div th:if="${selectedEquipmentId != null}">
+                <div th:replace="~{hikvision-persons/fragments/person_list :: list}"></div>
+            </div>
+        </div>
+
+        <!-- Modal de Formulário (Criar / Editar Pessoa) -->
+        <div th:replace="~{hikvision-persons/fragments/person_form_modal :: modal}"></div>
+
+        <!-- Modal de Gestão de Cartões da Pessoa -->
+        <div th:replace="~{hikvision-persons/fragments/person_cards_modal :: modal}"></div>
+
+        <!-- Modal de Gestão de Face da Pessoa -->
+        <div th:replace="~{hikvision-persons/fragments/person_face_modal :: modal}"></div>
+
+        <!-- Modal de Gestão de Digitais da Pessoa -->
+        <div th:replace="~{hikvision-persons/fragments/person_fingerprint_modal :: modal}"></div>
+
+        <!-- Scripts auxiliares -->
+        <script>
+            let currentPersonForCards = null;
+            let currentPersonForFace = null;
+
+            function onEquipmentChange() {
+                const eqId = document.getElementById('equipment-select').value;
+                const placeholder = document.getElementById('selection-placeholder');
+                if (!eqId) {
+                    if (placeholder) placeholder.classList.remove('hidden');
+                    document.getElementById('persons-container').innerHTML = '';
+                    return;
+                }
+
+                if (placeholder) placeholder.classList.add('hidden');
+                htmx.ajax('GET', '/hikvision/persons/items?equipmentId=' + encodeURIComponent(eqId), {
+                    target: '#persons-container',
+                    swap: 'innerHTML'
+                });
+            }
+
+            function clearModalError() {
+                const errBox = document.getElementById('modal-error-msg');
+                const errText = document.getElementById('modal-error-text');
+                if (errBox) errBox.classList.add('hidden');
+                if (errText) errText.innerText = '';
+            }
+
+            function showModalError(msg) {
+                const errBox = document.getElementById('modal-error-msg');
+                const errText = document.getElementById('modal-error-text');
+                if (errText) errText.innerText = msg;
+                if (errBox) errBox.classList.remove('hidden');
+            }
+
+            function openPersonModal() {
+                const eqId = document.getElementById('equipment-select').value;
+                if (!eqId) {
+                    alert('Selecione primeiro um Equipamento Hikvision.');
+                    return;
+                }
+
+                clearModalError();
+                document.getElementById('modal-title').innerText = 'Nova Pessoa (Hikvision)';
+                document.getElementById('modal-person-id').value = '';
+                document.getElementById('modal-employeeNo').value = '';
+                document.getElementById('modal-employeeNo').readOnly = false;
+                document.getElementById('modal-name').value = '';
+                document.getElementById('modal-userType').value = 'normal';
+                document.getElementById('modal-gender').value = 'unknown';
+                document.getElementById('modal-doorRight').value = '1';
+                document.getElementById('modal-password').value = '';
+                document.getElementById('modal-validBegin').value = '';
+                document.getElementById('modal-validEnd').value = '';
+
+                document.getElementById('person-modal').classList.remove('hidden');
+            }
+
+            function editPersonFromButton(btn) {
+                clearModalError();
+                document.getElementById('modal-title').innerText = 'Editar Pessoa (Hikvision)';
+                document.getElementById('modal-person-id').value = btn.getAttribute('data-id') || '';
+                document.getElementById('modal-employeeNo').value = btn.getAttribute('data-employeeno') || '';
+                document.getElementById('modal-employeeNo').readOnly = true;
+                document.getElementById('modal-name').value = btn.getAttribute('data-name') || '';
+                document.getElementById('modal-userType').value = btn.getAttribute('data-usertype') || 'normal';
+                document.getElementById('modal-gender').value = btn.getAttribute('data-gender') || 'unknown';
+                document.getElementById('modal-doorRight').value = btn.getAttribute('data-doorright') || '1';
+                document.getElementById('modal-password').value = btn.getAttribute('data-password') || '';
+                document.getElementById('modal-validBegin').value = btn.getAttribute('data-validbegin') || '';
+                document.getElementById('modal-validEnd').value = btn.getAttribute('data-validend') || '';
+
+                document.getElementById('person-modal').classList.remove('hidden');
+            }
+
+            function closePersonModal() {
+                document.getElementById('person-modal').classList.add('hidden');
+                clearModalError();
+            }
+
+            function submitPersonForm(event) {
+                event.preventDefault();
+                const eqId = document.getElementById('equipment-select').value;
+                const id = document.getElementById('modal-person-id').value;
+
+                const payload = {
+                    employeeNo: document.getElementById('modal-employeeNo').value,
+                    name: document.getElementById('modal-name').value,
+                    userType: document.getElementById('modal-userType').value,
+                    gender: document.getElementById('modal-gender').value,
+                    doorRight: document.getElementById('modal-doorRight').value,
+                    password: document.getElementById('modal-password').value,
+                    validBeginTime: document.getElementById('modal-validBegin').value,
+                    validEndTime: document.getElementById('modal-validEnd').value
+                };
+
+                let url = '/hikvision/persons/save?equipmentId=' + encodeURIComponent(eqId);
+                if (id) {
+                    url += '&id=' + encodeURIComponent(id);
+                }
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        closePersonModal();
+                        onEquipmentChange();
+                    } else {
+                        showModalError(data.error || 'Erro ao salvar pessoa.');
+                    }
+                })
+                .catch(err => {
+                    showModalError('Erro de comunicação: ' + err.message);
+                });
+            }
+
+            function deletePersonItem(id) {
+                if (!confirm('Deseja realmente excluir esta pessoa e todos os seus cartões vinculados?')) {
+                    return;
+                }
+
+                fetch('/hikvision/persons/delete?id=' + encodeURIComponent(id), {
+                    method: 'DELETE'
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        onEquipmentChange();
+                    } else {
+                        alert(data.error || 'Erro ao excluir pessoa.');
+                    }
+                })
+                .catch(err => {
+                    alert('Erro de comunicação: ' + err.message);
+                });
+            }
+
+            // --- Gerenciamento de Cartões via Modal HTMX ---
+
+            function clearCardsModalError() {
+                const errBox = document.getElementById('cards-modal-error-msg');
+                const errText = document.getElementById('cards-modal-error-text');
+                if (errBox) errBox.classList.add('hidden');
+                if (errText) errText.innerText = '';
+            }
+
+            function showCardsModalError(msg) {
+                const errBox = document.getElementById('cards-modal-error-msg');
+                const errText = document.getElementById('cards-modal-error-text');
+                if (errText) errText.innerText = msg;
+                if (errBox) errBox.classList.remove('hidden');
+            }
+
+            function openPersonCardsModal(personId, employeeNo, name) {
+                currentPersonForCards = personId;
+                clearCardsModalError();
+                document.getElementById('cards-modal-subtitle').innerText = 'Pessoa: ' + name + ' (Matrícula: ' + employeeNo + ')';
+                document.getElementById('new-card-no').value = '';
+                document.getElementById('new-card-type').value = 'normalCard';
+
+                htmx.ajax('GET', '/hikvision/persons/' + encodeURIComponent(personId) + '/cards', {
+                    target: '#cards-list-container',
+                    swap: 'innerHTML'
+                });
+
+                document.getElementById('person-cards-modal').classList.remove('hidden');
+            }
+
+            function closePersonCardsModal() {
+                document.getElementById('person-cards-modal').classList.add('hidden');
+                currentPersonForCards = null;
+                clearCardsModalError();
+                onEquipmentChange(); // Atualiza a contagem na tabela principal
+            }
+
+            function submitAddCard(event) {
+                event.preventDefault();
+                if (!currentPersonForCards) return;
+
+                const cardNo = document.getElementById('new-card-no').value;
+                const cardType = document.getElementById('new-card-type').value;
+
+                clearCardsModalError();
+
+                fetch('/hikvision/persons/' + encodeURIComponent(currentPersonForCards) + '/cards', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cardNo: cardNo, cardType: cardType })
+                })
+                .then(res => {
+                    if (!res.ok) {
+                        return res.json().then(data => { throw new Error(data.error || 'Erro ao salvar cartão.'); });
+                    }
+                    return res.text();
+                })
+                .then(html => {
+                    document.getElementById('cards-list-container').innerHTML = html;
+                    document.getElementById('new-card-no').value = '';
+                })
+                .catch(err => {
+                    showCardsModalError(err.message);
+                });
+            }
+
+            function removeCardFromPerson(cardId) {
+                if (!confirm('Deseja desvincular este cartão?')) return;
+
+                clearCardsModalError();
+                fetch('/hikvision/persons/cards/' + encodeURIComponent(cardId), {
+                    method: 'DELETE'
+                })
+                .then(res => {
+                    if (!res.ok) {
+                        return res.json().then(data => { throw new Error(data.error || 'Erro ao remover cartão.'); });
+                    }
+                    return res.text();
+                })
+                .then(html => {
+                    document.getElementById('cards-list-container').innerHTML = html;
+                })
+                .catch(err => {
+                    showCardsModalError(err.message);
+                });
+            }
+
+            // --- Face Modal Functions ---
+            function clearFaceModalError() {
+                const errBox = document.getElementById('face-modal-error-msg');
+                const errText = document.getElementById('face-modal-error-text');
+                if (errBox) errBox.classList.add('hidden');
+                if (errText) errText.innerText = '';
+            }
+
+            function showFaceModalError(msg) {
+                const errBox = document.getElementById('face-modal-error-msg');
+                const errText = document.getElementById('face-modal-error-text');
+                if (errText) errText.innerText = msg;
+                if (errBox) errBox.classList.remove('hidden');
+            }
+
+            function openPersonFaceModal(personId, employeeNo, name) {
+                currentPersonForFace = personId;
+                clearFaceModalError();
+
+                document.getElementById('face-modal-subtitle').innerText = 'Pessoa: ' + name + ' (' + employeeNo + ')';
+                document.getElementById('face-detail-container').innerHTML = '<div class="text-center py-6 text-gray-500 text-xs">Carregando dados da biometria facial...</div>';
+
+                document.getElementById('person-face-modal').classList.remove('hidden');
+
+                fetch('/hikvision/persons/' + encodeURIComponent(personId) + '/face')
+                    .then(res => res.text())
+                    .then(html => {
+                        document.getElementById('face-detail-container').innerHTML = html;
+                    })
+                    .catch(err => {
+                        showFaceModalError('Erro ao carregar biometria facial.');
+                    });
+            }
+
+            function closePersonFaceModal() {
+                document.getElementById('person-face-modal').classList.add('hidden');
+                currentPersonForFace = null;
+                onEquipmentChange();
+            }
+
+            function submitFaceUpload(event) {
+                event.preventDefault();
+                if (!currentPersonForFace) return;
+
+                const fileInput = document.getElementById('face-file-input');
+                if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                    showFaceModalError('Por favor selecione um arquivo de imagem.');
+                    return;
+                }
+
+                clearFaceModalError();
+                const formData = new FormData();
+                formData.append('faceImage', fileInput.files[0]);
+
+                fetch('/hikvision/persons/' + encodeURIComponent(currentPersonForFace) + '/face', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => {
+                    if (!res.ok) {
+                        return res.json().then(data => { throw new Error(data.error || 'Erro ao enviar imagem facial.'); });
+                    }
+                    return res.text();
+                })
+                .then(html => {
+                    document.getElementById('face-detail-container').innerHTML = html;
+                })
+                .catch(err => {
+                    showFaceModalError(err.message);
+                });
+            }
+
+            function removeFaceFromPerson(personId) {
+                if (!confirm('Deseja remover a biometria facial desta pessoa?')) return;
+
+                clearFaceModalError();
+                fetch('/hikvision/persons/' + encodeURIComponent(personId) + '/face', {
+                    method: 'DELETE'
+                })
+                .then(res => {
+                    if (!res.ok) {
+                        return res.json().then(data => { throw new Error(data.error || 'Erro ao remover imagem facial.'); });
+                    }
+                    return res.text();
+                })
+                .then(html => {
+                    document.getElementById('face-detail-container').innerHTML = html;
+                })
+                .catch(err => {
+                    showFaceModalError(err.message);
+                });
+            }
+
+            // --- Gerenciamento de Digitais via Modal HTMX ---
+
+            let currentPersonForFingerprint = null;
+
+            function openPersonFingerprintModal(personId, employeeNo, name) {
+                currentPersonForFingerprint = personId;
+                document.getElementById('fingerprint-modal-subtitle').innerText = 'Pessoa: ' + name + ' (' + employeeNo + ')';
+                document.getElementById('fingerprintModalBody').innerHTML = '<div class="text-center py-6 text-gray-500 text-xs">Carregando biometrias digitais...</div>';
+
+                document.getElementById('person-fingerprint-modal').classList.remove('hidden');
+
+                htmx.ajax('GET', '/hikvision/persons/' + encodeURIComponent(personId) + '/fingerprints', {
+                    target: '#fingerprintModalBody',
+                    swap: 'innerHTML'
+                });
+            }
+
+            function closePersonFingerprintModal() {
+                document.getElementById('person-fingerprint-modal').classList.add('hidden');
+                currentPersonForFingerprint = null;
+                onEquipmentChange();
+            }
+
+            function generateSyntheticTemplate() {
+                const sampleBase64 = "MzAxJCvpJFiId03BFFiIb0LZJTiID1VtJEis5VDRJUiEg1RlFhiUh2rVFTiADI65JYh8FpVZFbiUEmidFkiUFK6VFAjB6cbBFFi3OsuZ" +
+                    "JViQKeIVJcicoMhBFnisJOdtJYiUOq6VFpignbepFgitqNKZJpikI+YxJliULbxdJoiolybhJSighYFNJmh4hoOVFmiEgopZFmiQE4udFniQGr5l" +
+                    "FMjAR6VZFaigHLBhFXiUIdbNFniQIuy9JYiUMbb9JoioG9kNJyh4lu8NFQijhvgVJZijbvOlFniALwAAAle4zRxMAQiICApcHFmQbAATBCBL9GTJ==";
+                const textarea = document.getElementById('fingerDataInput');
+                if (textarea) {
+                    textarea.value = sampleBase64;
+                }
+            }
+        </script>
+    </div>
+</body>
+</html>
