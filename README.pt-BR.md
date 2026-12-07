@@ -2,7 +2,20 @@
 
 > **Idioma / Language:** [English](README.md) | **Português (BR)**
 
-O **Control Access Simulator** é uma aplicação web em Spring Boot para simulação de equipamentos de controle de acesso **Control iD** e **Hikvision**. Ele permite que desenvolvedores e integradores testem integrações, APIs de dispositivos, fluxos de eventos e regras de autorização localmente, sem depender de hardware físico.
+O **Control Access Simulator** é uma aplicação web em Spring Boot desenvolvida para ser um **simulador genérico de equipamentos de controle de acesso**. Ele permite que desenvolvedores e integradores testem integrações, APIs de dispositivos, fluxos de eventos e regras de autorização localmente, sem depender de hardware físico.
+
+No momento, equipamentos **Control iD** e **Hikvision** são suportados para as **funcionalidades mais comuns**, com uma arquitetura preparada para expandir para novas marcas e modelos ao longo do tempo.
+
+---
+
+## Marcas e Modelos/Tipos de Equipamentos Suportados
+
+Atualmente suportados em [`EquipmentBrand`](src/main/java/com/controlaccess/models/EquipmentBrand.java) e [`EquipmentType`](src/main/java/com/controlaccess/models/EquipmentType.java):
+
+| Marca | Tipos / Modelos de Equipamento | Escopo |
+| --- | --- | --- |
+| **Control iD** (`CONTROL_ID`) | Catraca (`TURNSTILE`), Leitor Facial (`FACIAL_READER`) | Funcionalidades e APIs mais comuns |
+| **Hikvision** (`HIKVISION`) | Catraca (`TURNSTILE`), Leitor Facial (`FACIAL_READER`) | Funcionalidades e APIs mais comuns |
 
 ---
 
