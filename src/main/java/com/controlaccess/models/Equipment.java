@@ -36,7 +36,6 @@ public class Equipment {
     private EquipmentBrand brand;
 
     @Lob
-    @Column(columnDefinition = "TEXT")
     private String configuration;
 
     private boolean active = true;

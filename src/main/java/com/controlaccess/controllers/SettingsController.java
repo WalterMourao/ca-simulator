@@ -21,29 +21,52 @@ public class SettingsController {
     @GetMapping
     public String getSettings(Model model) {
         model.addAttribute("maxThreads", settingsService.getMaxThreads());
+        model.addAttribute("logRetentionDays", settingsService.getLogRetentionDays());
         return "settings";
     }
 
     @PostMapping
-    public String saveSettings(@RequestParam(value = "maxThreads", required = false) String maxThreadsStr, Model model) {
+    public String saveSettings(
+            @RequestParam(value = "maxThreads", required = false) String maxThreadsStr,
+            @RequestParam(value = "logRetentionDays", required = false) String logRetentionDaysStr,
+            Model model) {
         try {
-            if (maxThreadsStr == null || maxThreadsStr.trim().isEmpty()) {
-                throw new NumberFormatException();
-            }
-            int maxThreads = Integer.parseInt(maxThreadsStr);
-            if (maxThreads <= 0) {
-                throw new IllegalArgumentException("O valor deve ser maior que zero.");
-            }
+            int maxThreads = parsePositiveInt(
+                    maxThreadsStr,
+                    "Valor inválido para maxThreads.",
+                    "O valor deve ser maior que zero.");
+            int logRetentionDays = parsePositiveInt(
+                    logRetentionDaysStr,
+                    "Valor inválido para retenção de logs.",
+                    "O período de retenção de logs deve ser maior que zero.");
+
             settingsService.setMaxThreads(maxThreads);
+            settingsService.setLogRetentionDays(logRetentionDays);
+
             model.addAttribute("successMessage", "Configuração salva com sucesso.");
             model.addAttribute("maxThreads", maxThreads);
-        } catch (NumberFormatException e) {
-            model.addAttribute("errorMessage", "Valor inválido para maxThreads.");
-            model.addAttribute("maxThreads", settingsService.getMaxThreads());
+            model.addAttribute("logRetentionDays", logRetentionDays);
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("maxThreads", settingsService.getMaxThreads());
+            model.addAttribute("logRetentionDays", settingsService.getLogRetentionDays());
         }
         return "settings";
+    }
+
+    private int parsePositiveInt(String rawValue, String invalidMessage, String nonPositiveMessage) {
+        if (rawValue == null || rawValue.trim().isEmpty()) {
+            throw new IllegalArgumentException(invalidMessage);
+        }
+        int parsed;
+        try {
+            parsed = Integer.parseInt(rawValue.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(invalidMessage);
+        }
+        if (parsed <= 0) {
+            throw new IllegalArgumentException(nonPositiveMessage);
+        }
+        return parsed;
     }
 }

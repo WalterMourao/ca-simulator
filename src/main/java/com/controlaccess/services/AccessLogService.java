@@ -22,4 +22,12 @@ public class AccessLogService {
     public List<AccessLog> getRecentLogs() {
         return accessLogRepository.findTop5ByOrderByTimestampDesc();
     }
+
+    public List<AccessLog> getAllLogs() {
+        return accessLogRepository.findAllByOrderByTimestampDesc();
+    }
+
+    public List<AccessLog> getLogsByEquipmentId(Long equipmentId) {
+        return accessLogRepository.findByEquipmentIdOrderByTimestampDesc(equipmentId);
+    }
 }
